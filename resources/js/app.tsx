@@ -5,6 +5,17 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { configureEcho } from '@laravel/echo-react';
+
+configureEcho({
+    broadcaster: 'reverb',
+    // Connect to Reverb on whatever host served the page, so phones on the
+    // same Wi-Fi reach it at the Mac's LAN address instead of "localhost".
+    // (Guarded because pages are also rendered server-side, without a window.)
+    ...(typeof window !== 'undefined' && {
+        wsHost: window.location.hostname,
+    }),
+});
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -13,6 +24,8 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name === 'tv':
+            case name.startsWith('room/'):
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

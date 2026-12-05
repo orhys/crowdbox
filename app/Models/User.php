@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -26,9 +27,15 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string|null $spotify_id
+ * @property string|null $spotify_name
+ * @property string|null $spotify_access_token
+ * @property string|null $spotify_refresh_token
+ * @property Carbon|null $spotify_token_expires_at
+ * @property-read Venue|null $venue
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'spotify_access_token', 'spotify_refresh_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -45,6 +52,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'spotify_access_token' => 'encrypted',
+            'spotify_refresh_token' => 'encrypted',
+            'spotify_token_expires_at' => 'datetime',
         ];
+    }
+
+    /** @return HasOne<Venue, $this> */
+    public function venue(): HasOne
+    {
+        return $this->hasOne(Venue::class);
+    }
+
+    public function hasSpotify(): bool
+    {
+        return $this->spotify_refresh_token !== null;
     }
 }
